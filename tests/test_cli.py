@@ -24,6 +24,26 @@ def test_cli_info(monkeypatch, capsys):
     assert OVERVIEW in captured.out.strip()
 
 
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt, EOFError])
+def test_cli_info_exit(monkeypatch, capsys, error):
+    monkeypatch.setattr(sys, "argv", ["zenix", "--info"])
+
+    def fake_print_zenix_help():
+        raise error
+
+    monkeypatch.setattr("zenix.cli._print_zenix_help", fake_print_zenix_help)
+
+    with pytest.raises(SystemExit) as exc:
+        main()
+
+    captured = capsys.readouterr()
+
+    assert "See you. Bye!" in captured.out
+    assert exc.value.code == 130
+
+
+
 def test_cli_default(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["zenix"])
 
