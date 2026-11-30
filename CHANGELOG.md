@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ### Changed
 - Test system modified
+- CLI interrupt bug fixed
 ## [1.0] - 2026-11-30
 ### Added
 - Cosine fade curve
