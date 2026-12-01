@@ -127,13 +127,13 @@ def _run(args: argparse.Namespace) -> None:
 
     :param args: arguments
     """
-    if args.version:
-        print(ZENIX_VERSION)
-        return
-    if args.info:
-        _print_zenix_help()
-        return
     try:
+        if args.version:
+            print(ZENIX_VERSION)
+            return
+        if args.info:
+            _print_zenix_help()
+            return
         audio = generate_noise(
             noise_type=NoiseType(args.type),
             duration=args.duration,
