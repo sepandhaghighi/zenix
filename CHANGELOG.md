@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ### Added
 - Quadratic fade curve
+- Square-root fade curve
 ### Changed
 - Test system modified
 - CLI interrupt bug fixed
