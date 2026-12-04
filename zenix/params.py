@@ -31,6 +31,7 @@ class FadeType(Enum):
     LINEAR = "linear"
     EXPONENTIAL = "exponential"
     COSINE = "cosine"
+    QUADRATIC = "quadratic"
 
 
 DEFAULT_SEED = None
