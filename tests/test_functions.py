@@ -284,12 +284,24 @@ def test_generate_noise_fade_types_differ():
         seed=42,
     )
 
+    sqrt = generate_noise(
+        duration=5.0,
+        sample_rate=100,
+        fade_in=0.5,
+        fade_type=FadeType.SQUARE_ROOT,
+        seed=42,
+    )
+
     assert not np.array_equal(linear, exponential)
     assert not np.array_equal(linear, cosine)
     assert not np.array_equal(exponential, cosine)
     assert not np.array_equal(linear, quadratic)
     assert not np.array_equal(exponential, quadratic)
     assert not np.array_equal(cosine, quadratic)
+    assert not np.array_equal(linear, sqrt)
+    assert not np.array_equal(exponential, sqrt)
+    assert not np.array_equal(cosine, sqrt)
+    assert not np.array_equal(quadratic, sqrt)
 
 
 def test_generate_noise_exponential_fade_out():
