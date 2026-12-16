@@ -356,3 +356,56 @@ def test_generate_noise_cosine_overlapping_fades():
     )
 
     assert np.array_equal(audio, [0, -396, 95, 1726, -2293, 1, 0])
+
+
+def test_generate_grey_noise():
+    audio = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=1.0,
+        sample_rate=8000,
+        seed=42
+    )
+
+    assert isinstance(audio, np.ndarray)
+    assert audio.dtype == np.int16
+    assert len(audio) == 8000
+
+
+def test_generate_grey_noise_reproducibility():
+    audio1 = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=1.0,
+        sample_rate=8000,
+        seed=42
+    )
+
+    audio2 = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=1.0,
+        sample_rate=8000,
+        seed=42
+    )
+
+    assert np.array_equal(audio1, audio2)
+
+
+def test_generate_grey_noise_different_from_white():
+    grey = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=1.0,
+        sample_rate=8000,
+        fade_in=0,
+        fade_out=0,
+        seed=42
+    )
+
+    white = generate_noise(
+        noise_type=NoiseType.WHITE,
+        duration=1.0,
+        sample_rate=8000,
+        fade_in=0,
+        fade_out=0,
+        seed=42
+    )
+
+    assert not np.array_equal(grey, white)
