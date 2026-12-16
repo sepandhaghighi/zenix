@@ -194,6 +194,33 @@ def _generate_violet_noise(samples: int, rng: np.random.RandomState) -> np.ndarr
     return violet.astype(np.float32)
 
 
+def _generate_grey_noise(samples: int, sample_rate: int, rng: np.random.RandomState) -> np.ndarray:
+    """
+    Generate grey noise using inverse A-weighting.
+
+    :param samples: Number of samples
+    :param sample_rate: Sample rate in Hz
+    :param rng: Random number generator
+    """
+    white = rng.normal(0, 1, samples)
+    frequencies = np.fft.rfftfreq(samples, d=1.0 / sample_rate)
+    frequencies = np.maximum(frequencies, 20.0)
+    numerator = 12194 ** 2 * frequencies ** 4
+    denominator = (
+        (frequencies ** 2 + 20.6 ** 2)
+        * np.sqrt(
+            (frequencies ** 2 + 107.7 ** 2)
+            * (frequencies ** 2 + 737.9 ** 2)
+        )
+        * (frequencies ** 2 + 12194 ** 2)
+    )
+    a_weighting = 20 * np.log10(numerator / denominator) + 2.0
+    gain = 10 ** (-a_weighting / 20)
+    spectrum = np.fft.rfft(white)
+    grey = np.fft.irfft(spectrum * gain, n=samples)
+    return grey.astype(np.float32)
+
+
 def _create_fade_curve(samples: int, fade_type: FadeType, is_fade_in: bool = True) -> np.ndarray:
     """
     Create a fade curve.
