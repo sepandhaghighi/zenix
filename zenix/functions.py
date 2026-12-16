@@ -337,7 +337,7 @@ def generate_noise(
     rng = np.random.RandomState(seed)
 
     if noise_type == NoiseType.GREY:
-        audio = _generate_grey_noise(samples, sample_rate, rng)
+        audio = NOISE_GENERATORS[noise_type](samples, sample_rate, rng)
     else:
         audio = NOISE_GENERATORS[noise_type](samples, rng)
 
