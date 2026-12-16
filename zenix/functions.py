@@ -295,6 +295,7 @@ NOISE_GENERATORS = {
     NoiseType.BROWN: _generate_brown_noise,
     NoiseType.BLUE: _generate_blue_noise,
     NoiseType.VIOLET: _generate_violet_noise,
+    NoiseType.GREY: _generate_grey_noise,
 }
 
 
@@ -335,7 +336,10 @@ def generate_noise(
     # Preserve the existing seeded output while keeping the RNG local.
     rng = np.random.RandomState(seed)
 
-    audio = NOISE_GENERATORS[noise_type](samples, rng)
+    if noise_type == NoiseType.GREY:
+        audio = _generate_grey_noise(samples, sample_rate, rng)
+    else:
+        audio = NOISE_GENERATORS[noise_type](samples, rng)
 
     audio = _normalize(audio)
 
