@@ -5,6 +5,7 @@ import pytest
 
 from zenix import generate_noise, play_noise, save_noise
 from zenix import NoiseType, FadeType
+from zenix.functions import NOISE_GENERATORS
 
 
 @pytest.mark.parametrize("noise_type", list(NoiseType))
@@ -302,6 +303,24 @@ def test_generate_noise_fade_types_differ():
     assert not np.array_equal(exponential, sqrt)
     assert not np.array_equal(cosine, sqrt)
     assert not np.array_equal(quadratic, sqrt)
+
+
+@pytest.mark.parametrize("fade_out, last_sample", [(0, -24575), (0.125, -24575), (0.5, 0)])
+def test_generate_noise_fade_out_sample_count(monkeypatch, fade_out, last_sample):
+    def fixed_noise(samples, rng):
+        return np.array([1.0, -2.0, 4.0, -3.0], dtype=np.float32)
+
+    monkeypatch.setitem(NOISE_GENERATORS, NoiseType.WHITE, fixed_noise)
+
+    audio = generate_noise(
+        duration=1,
+        sample_rate=4,
+        volume=1,
+        fade_in=0,
+        fade_out=fade_out,
+    )
+
+    np.testing.assert_array_equal(audio, [8191, -16383, 32767, last_sample])
 
 
 def test_generate_noise_exponential_fade_out():
