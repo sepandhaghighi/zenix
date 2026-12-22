@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Changed
 - Test system modified
 - CLI interrupt bug fixed
+- Skip fade-out when its duration rounds down to zero samples
 ## [1.0] - 2026-11-30
 ### Added
 - Cosine fade curve
