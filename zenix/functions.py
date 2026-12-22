@@ -337,11 +337,11 @@ def generate_noise(
 
     # Preserve the existing seeded output while keeping the RNG local.
     rng = np.random.RandomState(seed)
-
+    noise_params = [samples, rng]
     if noise_type == NoiseType.GREY:
-        audio = NOISE_GENERATORS[noise_type](samples, sample_rate, rng)
-    else:
-        audio = NOISE_GENERATORS[noise_type](samples, rng)
+        noise_params = [samples, sample_rate, rng]
+    
+    audio = NOISE_GENERATORS[noise_type](*noise_params)
 
     audio = _normalize(audio)
 
