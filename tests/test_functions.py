@@ -403,7 +403,7 @@ def test_generate_grey_noise():
 
     low_mid_power = power[(freqs >= 100.0) & (freqs < 1000.0)].mean()
     high_power = power[(freqs >= 2000.0) & (freqs <= 4000.0)].mean()
-    assert high_power > low_mid_power
+    assert low_mid_power > high_power
 
 
 def test_generate_grey_noise_reproducibility():
