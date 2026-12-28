@@ -23,6 +23,7 @@ class NoiseType(Enum):
     BROWN = "brown"
     BLUE = "blue"
     VIOLET = "violet"
+    GREY = "grey"
 
 
 class FadeType(Enum):

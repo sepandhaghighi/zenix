@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 - Quadratic fade curve
 - Square-root fade curve
+- Grey noise
 ### Changed
 - Test system modified
 - CLI interrupt bug fixed

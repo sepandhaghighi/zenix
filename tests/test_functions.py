@@ -375,3 +375,78 @@ def test_generate_noise_cosine_overlapping_fades():
     )
 
     assert np.array_equal(audio, [0, -396, 95, 1726, -2293, 1, 0])
+
+
+def test_generate_grey_noise():
+    sample_rate = 8000
+    audio = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=5.0,
+        sample_rate=sample_rate,
+        fade_in=0.0,
+        fade_out=0.0,
+        seed=42,
+    )
+
+    assert isinstance(audio, np.ndarray)
+    assert audio.dtype == np.int16
+    assert len(audio) == 40000
+
+    signal = audio.astype(np.float64)
+    assert abs(signal.mean()) < 0.01 * signal.std()
+
+    freqs = np.fft.rfftfreq(len(signal), d=1.0 / sample_rate)
+    power = np.abs(np.fft.rfft(signal)) ** 2
+    total_power = power.sum()
+    assert total_power > 0
+    assert power[freqs < 20.0].sum() / total_power < 0.01
+
+    low_mid_power = power[(freqs >= 100.0) & (freqs < 1000.0)].mean()
+    high_power = power[(freqs >= 2000.0) & (freqs <= 4000.0)].mean()
+    assert low_mid_power > high_power
+
+
+@pytest.mark.parametrize("sample_rate", [96000, 192000])
+def test_generate_grey_noise_high_sample_rate(sample_rate):
+    duration = 1.0
+    audio = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=duration,
+        sample_rate=sample_rate,
+        fade_in=0.0,
+        fade_out=0.0,
+        seed=42,
+    )
+
+    assert isinstance(audio, np.ndarray)
+    assert audio.dtype == np.int16
+    assert len(audio) == int(duration * sample_rate)
+
+    signal = audio.astype(np.float64)
+    freqs = np.fft.rfftfreq(len(signal), d=1.0 / sample_rate)
+    power = np.abs(np.fft.rfft(signal)) ** 2
+
+    audible_mean = power[(freqs >= 1000.0) & (freqs <= 20000.0)].mean()
+    ultrasonic_mean = power[freqs > 20000.0].mean()
+
+    assert audible_mean > 0
+    assert np.isfinite(ultrasonic_mean)
+    assert ultrasonic_mean < audible_mean * 10.0
+
+
+def test_generate_grey_noise_reproducibility():
+    audio1 = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=5.0,
+        sample_rate=8000,
+        seed=42
+    )
+
+    audio2 = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=5.0,
+        sample_rate=8000,
+        seed=42
+    )
+
+    assert np.array_equal(audio1, audio2)
