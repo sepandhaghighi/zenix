@@ -406,6 +406,32 @@ def test_generate_grey_noise():
     assert low_mid_power > high_power
 
 
+@pytest.mark.parametrize("sample_rate", [96000, 192000])
+def test_generate_grey_noise_high_sample_rate(sample_rate):
+    duration = 1.0
+    audio = generate_noise(
+        noise_type=NoiseType.GREY,
+        duration=duration,
+        sample_rate=sample_rate,
+        fade_in=0.0,
+        fade_out=0.0,
+        seed=42,
+    )
+
+    assert isinstance(audio, np.ndarray)
+    assert audio.dtype == np.int16
+    assert len(audio) == int(duration * sample_rate)
+
+    signal = audio.astype(np.float64)
+    freqs = np.fft.rfftfreq(len(signal), d=1.0 / sample_rate)
+    power = np.abs(np.fft.rfft(signal)) ** 2
+
+    audible_power = power[(freqs >= 1000.0) & (freqs <= 20000.0)].mean()
+    ultrasonic_power = power[freqs > 20000.0].mean()
+    assert audible_power > 0
+    assert ultrasonic_power <= audible_power
+
+
 def test_generate_grey_noise_reproducibility():
     audio1 = generate_noise(
         noise_type=NoiseType.GREY,
