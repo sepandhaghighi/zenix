@@ -378,16 +378,32 @@ def test_generate_noise_cosine_overlapping_fades():
 
 
 def test_generate_grey_noise():
+    sample_rate = 8000
     audio = generate_noise(
         noise_type=NoiseType.GREY,
         duration=5.0,
-        sample_rate=8000,
-        seed=42
+        sample_rate=sample_rate,
+        fade_in=0.0,
+        fade_out=0.0,
+        seed=42,
     )
 
     assert isinstance(audio, np.ndarray)
     assert audio.dtype == np.int16
     assert len(audio) == 40000
+
+    signal = audio.astype(np.float64)
+    assert abs(signal.mean()) < 0.01 * signal.std()
+
+    freqs = np.fft.rfftfreq(len(signal), d=1.0 / sample_rate)
+    power = np.abs(np.fft.rfft(signal)) ** 2
+    total_power = power.sum()
+    assert total_power > 0
+    assert power[freqs < 20.0].sum() / total_power < 0.01
+
+    low_mid_power = power[(freqs >= 100.0) & (freqs < 1000.0)].mean()
+    high_power = power[(freqs >= 2000.0) & (freqs <= 4000.0)].mean()
+    assert high_power > low_mid_power
 
 
 def test_generate_grey_noise_reproducibility():
