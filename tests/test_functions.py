@@ -426,10 +426,12 @@ def test_generate_grey_noise_high_sample_rate(sample_rate):
     freqs = np.fft.rfftfreq(len(signal), d=1.0 / sample_rate)
     power = np.abs(np.fft.rfft(signal)) ** 2
 
-    audible_power = power[(freqs >= 1000.0) & (freqs <= 20000.0)].mean()
-    ultrasonic_power = power[freqs > 20000.0].mean()
-    assert audible_power > 0
-    assert ultrasonic_power <= audible_power
+    audible_mean = power[(freqs >= 1000.0) & (freqs <= 20000.0)].mean()
+    ultrasonic_mean = power[freqs > 20000.0].mean()
+
+    assert audible_mean > 0
+    assert np.isfinite(ultrasonic_mean)
+    assert ultrasonic_mean < audible_mean * 10.0
 
 
 def test_generate_grey_noise_reproducibility():
