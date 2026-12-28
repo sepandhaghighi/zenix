@@ -204,7 +204,7 @@ def _generate_grey_noise(samples: int, sample_rate: int, rng: np.random.RandomSt
     """
     white = rng.normal(0, 1, samples)
     raw_frequencies = np.fft.rfftfreq(samples, d=1.0 / sample_rate)
-    frequencies = np.maximum(raw_frequencies, 20.0)
+    frequencies = np.clip(raw_frequencies, 20.0, 20000.0)
     numerator = 12194 ** 2 * frequencies ** 4
     denominator = (
         (frequencies ** 2 + 20.6 ** 2)
